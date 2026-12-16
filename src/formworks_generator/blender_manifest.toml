@@ -1,0 +1,26 @@
+schema_version = "1.0.0"
+
+id = "formworks_generator"
+version = "0.3.1"
+name = "Formworks Generator"
+tagline = "Generate mold formworks and analyze directional undercuts"
+maintainer = "Pavel Shishmarev"
+type = "add-on"
+
+website = "https://github.com/PashaWNN"
+tags = ["Mesh"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Pavel Shishmarev"]
+
+# Platform and wheel entries are injected into a temporary staging copy by
+# tools/build_extension.py. Keeping them out of the source manifest allows one
+# source tree to produce packages for every supported platform.
+
+[build]
+paths_exclude_pattern = [
+    "__pycache__/",
+    ".*",
+    "*.py[cod]",
+    "*.zip",
+]

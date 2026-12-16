@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "mold_workflow"
+version = "0.1.0"
+name = "Mold Workflow"
+tagline = "Prepare independent mold projects and named pull directions"
+maintainer = "Pavel Shishmarev"
+type = "add-on"
+tags = ["Mesh"]
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Pavel Shishmarev"]
+
+[build]
+paths_exclude_pattern = ["__pycache__/", ".*", "*.py[cod]", "*.zip"]
