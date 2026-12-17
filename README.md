@@ -1,29 +1,56 @@
 # Formworks Generator for Blender
 
-The new workflow rebuild is being developed as the separate **Mold Workflow**
-extension. Its first release provides independent projects, working copies, and
-named directions. See [the foundation guide](docs/mold_workflow_foundation.md)
-and [rebuild plan](docs/mold_workflow_rebuild_plan.md). The generator described
-below remains available as the reference extension.
+A Blender extension for generating parametric mold formworks from mesh objects
+and analyzing directional undercuts. It reports the source mesh volume, mold
+inner-space volume, and their difference. Geometry generation uses build123d
+and Open Cascade.
 
-Formworks Generator is a Blender 4.2+ extension that creates the parametric
-formwork from the selected mesh objects and reports three values for each one:
+This repository also includes **Mold Workflow**, a separate extension for
+organizing mold projects, working copies, and pull directions. See the
+[foundation guide](docs/mold_workflow_foundation.md) for its current scope.
 
-- formwork inner-space volume;
-- evaluated source-mesh volume;
-- target volume (`inner space - source mesh`).
+## Installation
 
-It also provides directional undercut analysis for planning multi-part molds.
-Unlike normal-only shader coloring, the analyzer casts rays against an evaluated
-mesh BVH, so an otherwise well-oriented surface is still marked blocked when
-another part of a concave model overlaps it in the pull direction.
+1. Download a Formworks Generator ZIP matching your operating system,
+   architecture, and Blender Python version from a release or build one using
+   the instructions below.
+2. In Blender, open **Edit > Preferences > Add-ons** and choose
+   **Install from Disk** from the menu.
+3. Select the ZIP and enable **Formworks Generator**.
+4. Open the 3D View sidebar with **N** and select the **Formworks** tab.
 
-The CAD construction is adapted from the existing standalone `formworks.py`
-algorithm. Generated objects are placed against the source object's evaluated
-bounding box, inherit its location and local orientation, and remain in the same
-Blender collection. Modifiers are included when measuring the source.
+Blender 5.3.1 on Apple Silicon uses the `cp313` package. Blender builds using
+Python 3.11 require `cp311`. The package includes native CAD dependencies and
+may take time to install or load on first use.
+
+## Build from source
+
+Install Python 3.11 or newer with pip and have Blender available. Run from the
+repository root.
+
+```bash
+python3 tools/build_extension.py --blender /path/to/blender
+```
+
+The script detects Blender's Python version and writes the ZIP to `dist/`.
+To build for other platforms, repeat `--platform` as needed.
+
+```bash
+python3 tools/build_extension.py --blender /path/to/blender \
+  --platform macos-arm64 --platform windows-x64
+```
+
+Supported build targets are `macos-arm64`, `macos-x64`, `linux-x64`, and
+`windows-x64`. Use `--python-version 3.13` or `--python-version 3.11` to
+override the detected version for cross-building. Runtime testing has been
+performed on Apple Silicon. Wheel resolution was checked for all four targets.
+
+To build the separate Mold Workflow extension, run
+`python3 tools/build_mold_workflow.py --blender /path/to/blender`.
+Its installation and use are covered in the [foundation guide](docs/mold_workflow_foundation.md).
 
 ## Use
+
 
 1. Select one or more mesh objects in Object Mode.
 2. Open **3D View > Sidebar > Formworks**.
@@ -89,47 +116,12 @@ Sampling controls the number of visibility rays per triangle. **Balanced** is a
 good default. **Detailed** catches narrow partial overlaps more reliably at the
 cost of analysis time on dense meshes.
 
-## Build an installable extension
+## Dependency packaging
 
-Formworks Generator supports Blender's embedded Python 3.11 and 3.13.
-The build script queries Blender for its Python version and bundles the matching
-build123d and Open Cascade wheels in a self-contained ZIP. For Blender 5.3.1
-on Apple Silicon, use `formworks_generator-0.3.1-macos_arm64-cp313.zip`.
-
-For the current machine:
-
-```bash
-python3 tools/build_extension.py \
-  --blender /Applications/Blender.app/Contents/MacOS/Blender
-```
-
-For explicit or multiple targets:
-
-```bash
-python3 tools/build_extension.py \
-  --blender /path/to/blender \
-  --platform macos-arm64 \
-  --platform windows-x64
-```
-
-Artifacts are written to `dist/`. Install the ZIP through **Edit > Preferences >
-Add-ons > Install from Disk**. Native wheel availability depends on the target;
-if a build123d dependency has no wheel for a requested platform, pip stops the
-build instead of silently creating an incomplete package.
-
-The archive suffix identifies Blender's Python version. Use `cp313` for Python
-3.13 and `cp311` for Python 3.11. To cross-build, pass `--python-version 3.13`
-or `--python-version 3.11`. The interpreter running the build script can differ
-from the target.
-
-`requirements-wheel.in` records the direct dependency and `requirements-wheel.txt`
-pins the shared packages. The target Open Cascade wheel requires `cadquery-vtk`
-on Python 3.13 and `vtk` on 3.11. `requirements-wheel-vtk.txt` constrains both
-distributions so pip downloads only the one required for that target.
-
-The source manifest deliberately contains no `wheels` or `platforms` entries.
-Those fields are generated only in the staging copy, so builds for different
-platforms cannot leave stale binary paths in version control.
+The build uses the pinned packages in `requirements-wheel.txt`. The target
+Open Cascade wheel requires `cadquery-vtk` on Python 3.13 and `vtk` on 3.11.
+`requirements-wheel-vtk.txt` constrains both distributions. Blender's
+extension builder validates the staged manifest and bundled wheels.
 
 ## Development checks
 

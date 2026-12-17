@@ -7,3 +7,5 @@ dist/
 *.zip
 src/formworks_generator/wheels/
 
+
+output/
